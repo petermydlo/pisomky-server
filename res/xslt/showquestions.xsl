@@ -285,7 +285,7 @@
                <input type="checkbox" class="pause-check form-check-input flex-shrink-0" data-id="{@id}" data-typ="otazka" disabled="disabled"/>
             </xsl:when>
             <xsl:otherwise>
-               <input type="checkbox" class="pause-check form-check-input flex-shrink-0" data-id="{@id}" data-typ="otazka">
+               <input type="checkbox" class="pause-check form-check-input flex-shrink-0" data-id="{@id}" data-typ="otazka" data-kategoria="{../@id}">
                   <xsl:if test="not(@paused='1')">
                      <xsl:attribute name="checked">checked</xsl:attribute>
                   </xsl:if>

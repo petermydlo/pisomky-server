@@ -24,6 +24,16 @@ document.addEventListener('DOMContentLoaded', () => {
       return document.querySelector('.tab-pane.active');
    }
 
+   //aktivna kategoria s niektorou pozastavenou otazkou sa zobrazi s pomlckou; samotne zaskrtnutie sa nemeni
+   //archivovane otazky nemaju data-kategoria, preto sa nerataju
+   function prepocitajPauzu() {
+      document.querySelectorAll('input.pause-check[data-typ="kategoria"]').forEach(box => {
+         const otazky = [...document.querySelectorAll('input.pause-check[data-typ="otazka"][data-kategoria]')].filter(o => o.dataset.kategoria === box.dataset.id);
+         box.indeterminate = box.checked && otazky.some(o => !o.checked);
+      });
+   }
+
+   prepocitajPauzu();
    prepocitajNapovedu();
    document.addEventListener('shown.bs.tab', prepocitajNapovedu);
 
@@ -66,14 +76,17 @@ document.addEventListener('DOMContentLoaded', () => {
       const id = cb.dataset.id;
       const typ = cb.dataset.typ;
       const paused = cb.checked ? '0' : '1';
+      const vratStav = () => {
+         cb.checked = !cb.checked;
+         prepocitajPauzu();
+      };
+      prepocitajPauzu();
       fetch('/admin/setpaused', {
          method: 'POST',
          headers: {'Content-Type': 'application/x-www-form-urlencoded'},
          body: new URLSearchParams({ id, typ, paused })
       }).then(resp => {
-         if (!resp.ok) cb.checked = !cb.checked;
-      }).catch(() => {
-         cb.checked = !cb.checked;
-      });
+         if (!resp.ok) vratStav();
+      }).catch(vratStav);
    });
 });
