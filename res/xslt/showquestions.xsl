@@ -166,7 +166,7 @@
                                  </input>
                               </xsl:otherwise>
                            </xsl:choose>
-                           <div class="okraj bold bg-info bg-opacity-50 flex-grow-1 d-flex align-items-center">
+                           <div class="okraj bold {if (@bonus) then 'bg-warning' else 'bg-info'} bg-opacity-50 flex-grow-1 d-flex align-items-center">
                            <span class="kategoria-toggle" role="button" data-bs-toggle="collapse" data-bs-target=".{generate-id()}">
                            <xsl:if test="@deprecated='1'">
                                  <i class="bi bi-x deprecated-kategoria" title="archivovaná"/>
@@ -295,7 +295,7 @@
                </input>
             </xsl:otherwise>
          </xsl:choose>
-         <div class="okraj flex-container-table-znenie flex-wrap bg-info-subtle flex-grow-1">
+         <div class="okraj flex-container-table-znenie flex-wrap {if (@bonus or ../@bonus) then 'bg-warning-subtle' else 'bg-info-subtle'} flex-grow-1">
          <div class="kval-hviezdicky">
             <xsl:if test="odpoved">
                <i class="bi {if (count(odpoved[@spravna='1']) > 1) then 'bi-star-fill text-warning' else 'bi-star-fill opacity-25 text-secondary'}" title="Správne odpovede"/>
