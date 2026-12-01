@@ -9,7 +9,7 @@ from saxonche import PySaxonProcessor
 from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.concurrency import run_in_threadpool
 from fastapi.staticfiles import StaticFiles
-from app.utils import find_test, xslt_to_string, get_test_metadata, get_time_state, get_score, store_mcq_scores, je_odhalene, otazky_s_napovedou
+from app.utils import find_test, xslt_to_string, get_test_metadata, get_time_state, get_score, store_mcq_scores, je_odhalene, otazky_s_napovedou, nazov_kapitoly
 from app.routers.ai import OLLAMA_RUNNER_OPTIONS, _spocitaj_napovedy_testu, pocet_otazok_s_napovedou
 from fastapi.exceptions import HTTPException
 from fastapi.templating import Jinja2Templates
@@ -152,7 +152,8 @@ async def view(request: Request, proc: Proc, logger: Logger, kluc_cache: KlucCac
             return HTMLResponse(content=vysledok, status_code=200)
          score = get_score(proc, kluc, kluc_cache)
          if score:
-            return templates.TemplateResponse(request, 'index.html', {'detail': 'scored', 'score': score})
+            predmet, _, _, kapitola, _ = get_test_metadata(proc, node)
+            return templates.TemplateResponse(request, 'index.html', {'detail': 'scored', 'score': score, 'predmet': predmet, 'kapitola': nazov_kapitoly(predmet, kapitola)})
          return templates.TemplateResponse(request, 'index.html', {'detail': 'pending'})
       xp = proc.new_xpath_processor()
       xp.set_context(xdm_item=node)

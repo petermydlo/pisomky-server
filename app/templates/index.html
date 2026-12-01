@@ -3,6 +3,11 @@
 {% block meta %}
       <meta name="description" content="Stránka písomkového servera">
 {% endblock %}
+{% block extra_css %}
+      {%- if "scored" == detail and not score.neuplne %}
+      <link rel="stylesheet" href="/pubres/css/bootstrap-icons/bootstrap-icons.min.css"/>
+      {%- endif %}
+{% endblock %}
 {% block body %}
       <div class="centrovane{% if "occupied" == detail %} skryte{% endif %}"{% if "occupied" == detail %} data-obsadene{% endif %}>
          <h1 class="odsadenieH">Písomkový server</h1>
@@ -19,9 +24,24 @@
          {%- elif "pending" == detail %}
          <div class="alert alert-warning">Test ešte nebol ohodnotený.</div>
          {%- elif "scored" == detail %}
-         <div class="alert alert-success">{%- if score.neuplne %}<span class="text-danger fw-bold me-1" title="Niektoré odpovede musí ešte vyhodnotiť učiteľ">!</span>{% endif %}Výsledok: <strong>{{ score.ziskane }} / {{ score.maximum }} b</strong> ({{ score.percento }} %){%- if score.znamka %}
-            <br/>Hodnotenie: <strong>{{ {'1': 'výborný', '2': 'chválitebný', '3': 'dobrý', '4': 'dostatočný', '5': 'nedostatočný'}[score.znamka] }} ({{ score.znamka }})</strong>
-         {%- endif %}</div>
+         <div class="alert alert-success vysledok">
+            <div class="vysledok-predmet">
+               <div id="vysledokPredmet">{{ predmet }}</div>
+               <div id="vysledokKapitola">{{ kapitola }}</div>
+            </div>
+            <div class="vysledok-body">
+               <div class="vysledok-riadok">{%- if score.neuplne %}<span class="text-danger fw-bold me-1" title="Niektoré odpovede musí ešte vyhodnotiť učiteľ">!</span>{% endif %}Výsledok: <strong>{{ score.ziskane }} / {{ score.maximum }} b</strong> ({{ score.percento }} %)</div>
+               {%- if score.znamka %}
+               <div class="vysledok-riadok">Hodnotenie: <strong>{{ {'1': 'výborný', '2': 'chválitebný', '3': 'dobrý', '4': 'dostatočný', '5': 'nedostatočný'}[score.znamka] }} ({{ score.znamka }})</strong></div>
+               {%- endif %}
+            </div>
+            {%- if not score.neuplne %}
+            <button type="button" id="zdielat" class="btn btn-sm btn-outline-success vysledok-zdielat" title="Zdieľať výsledok" aria-label="Zdieľať výsledok"><i class="bi bi-share"></i></button>
+            {%- endif %}
+         </div>
+         {%- if not score.neuplne %}
+         <div id="zdielanieSprava" class="small" role="status"></div>
+         {%- endif %}
          {%- endif %}
          <form id="loginForm" class="odsadenieH d-flex flex-column align-items-center">
             <div class="form-group">
@@ -44,4 +64,7 @@
 {% endblock %}
 {% block extra_scripts %}
       <script src="/pubres/js/index.js"><!--MyJS--></script>
+      {%- if "scored" == detail and not score.neuplne %}
+      <script src="/pubres/js/zdielanie.js"><!--MyJS--></script>
+      {%- endif %}
 {% endblock %}

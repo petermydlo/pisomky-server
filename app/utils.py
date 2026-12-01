@@ -1024,6 +1024,14 @@ def otazky_s_napovedou(predmet: str, kapitola: str) -> set[str]:
    except (OSError, ET.XMLSyntaxError):
       return set()
 
+def nazov_kapitoly(predmet: str, kapitola: str) -> str:
+   """Nazov kapitoly z banky otazok, ak chyba (alebo sa subor neda precitat), cislo kapitoly."""
+   cesta = f'./res/xml/questions/{predmet}/{predmet}_{kapitola}.xml'
+   try:
+      return ET.parse(cesta).getroot().get('nazov') or kapitola
+   except (OSError, ET.XMLSyntaxError):
+      return kapitola
+
 def delete_question(otazka_id: str, cache: dict | None = None) -> bool:
    """Vymaze otazku z questions XML podla @id.
    Ak je otazka pouzita v tests, nastavi @deprecated='1' namiesto vymazania.
