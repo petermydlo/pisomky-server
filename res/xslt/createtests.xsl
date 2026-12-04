@@ -280,22 +280,16 @@
 </xsl:template>
 
 <xsl:template match="ref">
-   <xsl:param name="vc" tunnel="yes"/>
+   <xsl:param name="vybrane-otazky" tunnel="yes" select="()" as="element(otazka)*"/>
    <xsl:variable name="ref_id" select="@id"/>
-   <xsl:variable name="otazka" select="$vkapitola//otazka[@id = $ref_id]"/>
    <xsl:choose>
-      <xsl:when test="$otazka">
+      <xsl:when test="$vkapitola//otazka[@id = $ref_id]">
          <!-- id otazky - zistime poradie neskor cez test -->
          <ref id="{$ref_id}"/>
       </xsl:when>
       <xsl:otherwise>
-         <!-- id kategorie - najdi prvu otazku z tej kategorie s respektovanim cesty ziaka -->
-         <xsl:variable name="kat_otazky" select="
-            if ($vc != '') then
-               $vkapitola//kategoria[@id = $ref_id]/otazka[not(@deprecated)][tokenize(@cesta, ',') = $vc or not(@cesta)]/@id
-            else
-               $vkapitola//kategoria[@id = $ref_id]/otazka[not(@deprecated)]/@id"/>
-         <ref id="{$kat_otazky[1]}"/>
+         <!-- id kategorie - prva otazka z nej, ktoru ziak naozaj dostal -->
+         <ref id="{($vybrane-otazky[../@id = $ref_id]/@id)[1]}"/>
       </xsl:otherwise>
    </xsl:choose>
 </xsl:template>
