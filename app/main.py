@@ -55,7 +55,10 @@ async def lifespan(app: FastAPI):
       yield
    app.state.proc.close()
 
-app = FastAPI(lifespan=lifespan, exception_handlers=exceptions, docs_url=None, redoc_url=None, openapi_url=None)  # type: ignore[arg-type]
+# telemetry logs vypnute: FastAPI 0.165.1 vola opentelemetry get_logger() pozicne, co od opentelemetry-api 1.46
+# konci TypeError pri kazdej poziadavke
+app = FastAPI(lifespan=lifespan, exception_handlers=exceptions, docs_url=None, redoc_url=None, openapi_url=None,  # type: ignore[arg-type]
+   telemetry={'logs': False})
 
 #globalny Saxon procesor aby sa nemusel vytvarat niekolkokrat
 app.state.proc = PySaxonProcessor(license=False)
