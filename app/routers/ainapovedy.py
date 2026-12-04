@@ -149,7 +149,7 @@ async def _generuj(kluce: dict[str, tuple[str, list[dict]]], cache_subor: str, l
             model=os.getenv('OLLAMA_MODEL', 'qwen3.5:9b'),
             messages=messages,
             think=False,
-            options={'temperature': 0.3, **OLLAMA_RUNNER_OPTIONS, 'keep_alive': '45m'}
+            options={'temperature': 0.3, **OLLAMA_RUNNER_OPTIONS}
          )
          hint = _parsuj_hint(odpoved['message']['content'])
          if hint:

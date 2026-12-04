@@ -46,7 +46,7 @@ async def lifespan(app: FastAPI):
             model=os.getenv('OLLAMA_MODEL', 'qwen3.5:9b'),
             messages=[{'role': 'user', 'content': ''}],
             think=False,
-            options={**OLLAMA_RUNNER_OPTIONS, 'num_predict': 1, 'keep_alive': '45m'}
+            options={**OLLAMA_RUNNER_OPTIONS, 'num_predict': 1}
          )
    except Exception as e:
       logging.getLogger('pisomky').warning(f'ohrev Ollamy zlyhal, aplikacia startuje bez neho: {e!r}')

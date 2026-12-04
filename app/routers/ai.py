@@ -316,7 +316,7 @@ async def _generuj_napovedu(messages: list[dict], subor: str, zapis_id: str, sen
             messages=messages,
             stream=True,
             think=False,
-            options={'temperature': 0.3, **OLLAMA_RUNNER_OPTIONS, 'keep_alive': '45m'}
+            options={'temperature': 0.3, **OLLAMA_RUNNER_OPTIONS}
          ):
             text = chunk['message']['content']
             if not text:
