@@ -62,6 +62,12 @@
    <xsl:sequence select="empty($otazka/odpoved) and empty($otazka/tabulka)"/>
 </xsl:function>
 
+<!-- Otvorená otázka za 0 b (napr. "Pracujte so serverom ..."): nehodnotí sa, chýbajúca známka neznamená neúplný test -->
+<xsl:function name="my:informacnaotazka" as="xs:boolean">
+   <xsl:param name="otazka" as="element()"/>
+   <xsl:sequence select="my:otvorenaotazka($otazka) and not($otazka/@rating) and xs:decimal($otazka/@body) = 0"/>
+</xsl:function>
+
 <!-- Body za tabuľku: @body krát podiel správnych polí (nezaokrúhlené). Odpoveď žiaka je "hodnota|hodnota|...",
       v poradí polí (bunka/@odpoved) v dokumente -->
 <xsl:function name="my:bodytabulka" as="xs:decimal">
@@ -102,7 +108,7 @@
 <xsl:function name="my:testneuplny" as="xs:boolean">
    <xsl:param name="testnode" as="element()"/>
    <xsl:param name="riestest" as="element()?"/>
-   <xsl:sequence select="some $o in $testnode/otazka[not(@rating)] satisfies (my:otvorenaotazka($o) and empty($riestest/otazka[@id = $o/@id]/@body))"/>
+   <xsl:sequence select="some $o in $testnode/otazka[not(@rating)] satisfies (my:otvorenaotazka($o) and not(my:informacnaotazka($o)) and empty($riestest/otazka[@id = $o/@id]/@body))"/>
 </xsl:function>
 
 <xsl:function name="my:ziskanepercentapresne" as="xs:decimal">

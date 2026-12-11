@@ -80,6 +80,7 @@
    <xsl:variable name="vybodpoved" select="$rtest/otazka[@id = current()/@id]"/>
    <xsl:variable name="je_rating_formular" select="exists(ancestor::testy//otazka[@rating])"/>
    <xsl:variable name="je_mcq" select="exists(odpoved) and not($je_rating_formular)"/>
+   <xsl:variable name="informacna" select="my:informacnaotazka(.) and not($je_rating_formular)"/>
    <xsl:variable name="max" select="(@body, 1)[1]"/>
    <xsl:variable name="farba" select="if (@bonus) then 'bg-warning-subtle' else 'bg-info-subtle'"/>
    <div class="flex-container-table-otazka">
@@ -87,6 +88,7 @@
          <div class="prvy bold vystredene">
             <xsl:choose>
                <xsl:when test="@rating or $je_rating_formular"/>
+               <xsl:when test="$informacna"/>
                <xsl:when test="tabulka"><xsl:value-of select="my:body-text(my:bodytabulka(., $rtest))"/>/<xsl:value-of select="my:body-text($max)"/></xsl:when>
                <xsl:when test="$vybodpoved/@body"><xsl:value-of select="my:body-text($vybodpoved/@body)"/>/<xsl:value-of select="my:body-text($max)"/></xsl:when>
                <xsl:when test="$je_mcq">0/<xsl:value-of select="my:body-text($max)"/></xsl:when>
@@ -106,38 +108,40 @@
             </div>
          </div>
       </div>
-      <div class="flex-container-table-odpoved">
-         <xsl:choose>
-            <xsl:when test="$je_mcq">
-               <xsl:apply-templates select="odpoved[position() mod 2 = 1]" mode="row">
-                  <xsl:with-param name="vybodpoved" select="$vybodpoved" tunnel="yes"/>
-               </xsl:apply-templates>
-            </xsl:when>
-            <xsl:when test="tabulka">
-               <div class="odpoved-siroka tabulka-obal">
-                  <xsl:apply-templates select="tabulka">
-                     <xsl:with-param name="rezim" select="'vysledok'"/>
-                     <xsl:with-param name="hodnoty" select="tokenize(string($vybodpoved), '\|')"/>
+      <xsl:if test="not($informacna)">
+         <div class="flex-container-table-odpoved">
+            <xsl:choose>
+               <xsl:when test="$je_mcq">
+                  <xsl:apply-templates select="odpoved[position() mod 2 = 1]" mode="row">
+                     <xsl:with-param name="vybodpoved" select="$vybodpoved" tunnel="yes"/>
                   </xsl:apply-templates>
-               </div>
-            </xsl:when>
-            <xsl:when test="@rating">
-               <div>
-                  <div class="rating-wrap">
-                     <xsl:for-each select="1 to 5">
-                        <i class="bi bi-star-fill {if (string($vybodpoved) != '' and xs:integer(.) &lt;= xs:integer(string($vybodpoved))) then 'text-warning' else 'text-secondary opacity-25'}"/>
-                     </xsl:for-each>
+               </xsl:when>
+               <xsl:when test="tabulka">
+                  <div class="odpoved-siroka tabulka-obal">
+                     <xsl:apply-templates select="tabulka">
+                        <xsl:with-param name="rezim" select="'vysledok'"/>
+                        <xsl:with-param name="hodnoty" select="tokenize(string($vybodpoved), '\|')"/>
+                     </xsl:apply-templates>
                   </div>
-               </div>
-            </xsl:when>
-            <xsl:otherwise>
-               <div class="odpoved-siroka">
-                  <xsl:if test="normalize-space($vybodpoved) = ''"><span class="sive">(bez odpovede)</span></xsl:if>
-                  <xsl:if test="normalize-space($vybodpoved) != ''"><pre class="odpoved-text"><xsl:value-of select="$vybodpoved"/></pre></xsl:if>
-               </div>
-            </xsl:otherwise>
-         </xsl:choose>
-      </div>
+               </xsl:when>
+               <xsl:when test="@rating">
+                  <div>
+                     <div class="rating-wrap">
+                        <xsl:for-each select="1 to 5">
+                           <i class="bi bi-star-fill {if (string($vybodpoved) != '' and xs:integer(.) &lt;= xs:integer(string($vybodpoved))) then 'text-warning' else 'text-secondary opacity-25'}"/>
+                        </xsl:for-each>
+                     </div>
+                  </div>
+               </xsl:when>
+               <xsl:otherwise>
+                  <div class="odpoved-siroka">
+                     <xsl:if test="normalize-space($vybodpoved) = ''"><span class="sive">(bez odpovede)</span></xsl:if>
+                     <xsl:if test="normalize-space($vybodpoved) != ''"><pre class="odpoved-text"><xsl:value-of select="$vybodpoved"/></pre></xsl:if>
+                  </div>
+               </xsl:otherwise>
+            </xsl:choose>
+         </div>
+      </xsl:if>
       <xsl:if test="normalize-space($vybodpoved/@koment) != ''">
          <div class="flex-container-table-znenie">
             <div class="prvy bold vystredene">Komentár:</div>

@@ -160,9 +160,10 @@
       <xsl:variable name="farba" select="if (@bonus) then 'bg-warning-subtle' else 'bg-info-subtle'"/>
       <xsl:variable name="zaciatok" select="if (@bonus) then 'bh' else 'h'"/>
       <xsl:variable name="je_rating_formular" select="exists(ancestor::testy//otazka[@rating])"/>
+      <xsl:variable name="informacna" select="my:informacnaotazka(.) and not($je_rating_formular)"/>
       <div class="flex-container-table-znenie {$farba}">
          <div class="prvy">
-            <xsl:if test="not(odpoved) and not(tabulka) and not($je_rating_formular)">
+            <xsl:if test="not(odpoved) and not(tabulka) and not($je_rating_formular) and not($informacna)">
                <div><input type="number" inputmode="decimal" class="form-control" id="{$zaciatok}_{@id}" name="{$zaciatok}_{@id}" min="0" max="{@body}" step="any" value="{$body}"/></div>
             </xsl:if>
             <xsl:if test="odpoved or tabulka or $je_rating_formular">
@@ -190,45 +191,49 @@
             </div>
          </div>
       </div>
-      <div class="flex-container-table-odpoved">
-         <xsl:variable name="vybodpoved" select="$rtest/otazka[@id = $idotazky]"/>
-         <xsl:if test="odpoved and not($je_rating_formular)">
-            <xsl:apply-templates select="odpoved[position() mod 2 = 1]" mode="row">
-               <xsl:with-param name="vybodpoved" select="$vybodpoved" tunnel="yes"/>
-            </xsl:apply-templates>
-         </xsl:if>
-         <xsl:if test="@rating">
-            <!-- zobraz vybranú hviezdičku read-only -->
-            <div>
-               <div class="rating-wrap">
-                  <xsl:for-each select="1 to 5">
-                     <i class="bi bi-star-fill {if (string($vybodpoved) != '' and xs:integer(.) &lt;= xs:integer(string($vybodpoved))) then 'text-warning' else 'text-secondary opacity-25'}"/>
-                  </xsl:for-each>
-               </div>
-            </div>
-         </xsl:if>
-         <xsl:if test="not(odpoved) and not(@rating) and not(tabulka)">
-            <div><input type="text" class="form-control" id="{@id}" name="{@id}" size="83" value="{$vybodpoved}" readonly="true"/></div>
-         </xsl:if>
-         <xsl:if test="tabulka">
-            <div class="odpoved-siroka tabulka-obal">
-               <xsl:apply-templates select="tabulka">
-                  <xsl:with-param name="rezim" select="'vysledok'"/>
-                  <xsl:with-param name="hodnoty" select="tokenize(string($vybodpoved), '\|')"/>
+      <xsl:if test="not($informacna)">
+         <div class="flex-container-table-odpoved">
+            <xsl:variable name="vybodpoved" select="$rtest/otazka[@id = $idotazky]"/>
+            <xsl:if test="odpoved and not($je_rating_formular)">
+               <xsl:apply-templates select="odpoved[position() mod 2 = 1]" mode="row">
+                  <xsl:with-param name="vybodpoved" select="$vybodpoved" tunnel="yes"/>
                </xsl:apply-templates>
-               <div class="tabulka-body">Body: <xsl:value-of select="my:body-text(my:bodytabulka(., $rtest))"/>/<xsl:value-of select="my:body-text(@body)"/></div>
+            </xsl:if>
+            <xsl:if test="@rating">
+               <!-- zobraz vybranú hviezdičku read-only -->
+               <div>
+                  <div class="rating-wrap">
+                     <xsl:for-each select="1 to 5">
+                        <i class="bi bi-star-fill {if (string($vybodpoved) != '' and xs:integer(.) &lt;= xs:integer(string($vybodpoved))) then 'text-warning' else 'text-secondary opacity-25'}"/>
+                     </xsl:for-each>
+                  </div>
+               </div>
+            </xsl:if>
+            <xsl:if test="not(odpoved) and not(@rating) and not(tabulka)">
+               <div><input type="text" class="form-control" id="{@id}" name="{@id}" size="83" value="{$vybodpoved}" readonly="true"/></div>
+            </xsl:if>
+            <xsl:if test="tabulka">
+               <div class="odpoved-siroka tabulka-obal">
+                  <xsl:apply-templates select="tabulka">
+                     <xsl:with-param name="rezim" select="'vysledok'"/>
+                     <xsl:with-param name="hodnoty" select="tokenize(string($vybodpoved), '\|')"/>
+                  </xsl:apply-templates>
+                  <div class="tabulka-body">Body: <xsl:value-of select="my:body-text(my:bodytabulka(., $rtest))"/>/<xsl:value-of select="my:body-text(@body)"/></div>
+               </div>
+            </xsl:if>
+         </div>
+      </xsl:if>
+      <xsl:if test="not($informacna)">
+         <div class="flex-container-table-znenie">
+            <div class="prvy bold vystredene">
+               Komentár:
             </div>
-         </xsl:if>
-      </div>
-      <div class="flex-container-table-znenie">
-         <div class="prvy bold vystredene">
-            Komentár:
+            <xsl:variable name="komentar" select="$rtest/otazka[@id = $idotazky]/@koment"/>
+            <div class="posledny okraj">
+               <input type="text" class="form-control" id="k_{@id}" name="k_{@id}" size="83" value="{$komentar}"/>
+            </div>
          </div>
-         <xsl:variable name="komentar" select="$rtest/otazka[@id = $idotazky]/@koment"/>
-         <div class="posledny okraj">
-            <input type="text" class="form-control" id="k_{@id}" name="k_{@id}" size="83" value="{$komentar}"/>
-         </div>
-      </div>
+      </xsl:if>
    </div>
 </xsl:template>
 

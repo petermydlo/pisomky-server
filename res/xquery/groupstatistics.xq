@@ -71,6 +71,9 @@ let $otazky :=
       let $otazka_poradie := count($q_otazka/preceding-sibling::otazka) + 1
       let $zaz_mcq := $zaznamy_mcq[@id = $otazka_id]
       let $zaz_body := $zaznamy_body[@id = $otazka_id]
+      let $t_otazka := $vsetky_otazky[@id = $otazka_id][1]
+      (: informacna otazka (otvorena, 0 b) sa nehodnoti, rovnako ako my:informacnaotazka v grading.xsl :)
+      where not(empty($t_otazka/odpoved) and empty($t_otazka/tabulka) and empty($t_otazka/@rating) and xs:decimal($t_otazka/@body) = 0)
       order by $kat_poradie ascending, $otazka_poradie ascending
       return
          if (exists($zaz_mcq)) then

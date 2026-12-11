@@ -102,3 +102,19 @@ def test_celkove_hodnotenie_zahrna_otvorene_otazky(html):
    # MCQ 2 + otvorena 3 = 5 z 12 (o4 nehodnotena); 5/12 = 41.66 % (orezane na 2 miesta)
    assert 'Hodnotenie: 5/12' in html
    assert '(41.66%)' in html
+
+
+def test_informacna_otazka_s_nula_bodmi_nerobi_test_neuplnym(proc):
+   # otazka s body="0" (napr. "Pracujte so serverom ...") nema odpoved ani znamku, test je aj tak ohodnoteny
+   testy = TESTY_XML.replace('<otazka id="o4" body="4"><znenie>Otvorena neohodnotena</znenie></otazka>',
+                             '<otazka id="o4" body="0"><znenie>Informacia</znenie></otazka>')
+   odpovede = ANSWERS_XML.replace('<otazka id="o4">cat</otazka>', '')
+   (TESTY_DIR / f'{PREDMET}_X_01_1234.xml').write_text(testy, encoding='utf-8')
+   (ANSWERS_DIR / f'{PREDMET}_X_01_1234.xml').write_text(odpovede, encoding='utf-8')
+   node = proc.parse_xml(xml_file_name=str(TESTY_DIR / f'{PREDMET}_X_01_1234.xml'))
+   xp = proc.new_xpath_processor()
+   xp.set_context(xdm_item=node)
+   test = next(iter(xp.evaluate('/testy/test')))
+   html = xslt_to_string(proc, stylesheet_file=str(PROJECT_ROOT / 'res/xslt/showresult_student.xsl'), xdm_node=test)
+   assert 'ešte nie sú ohodnotené' not in html
+   assert 'Hodnotenie: 5/8' in html

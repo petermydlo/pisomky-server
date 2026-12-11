@@ -160,6 +160,7 @@
 <xsl:template match="otazka">
    <xsl:param name="rtest" tunnel="yes"/>
    <xsl:variable name="idotazky" select="@id"/>
+   <xsl:variable name="informacna" select="my:informacnaotazka(.) and not(exists(ancestor::testy//otazka[@rating]))"/>
    <div class="flex-container-table-otazka">
       <xsl:variable name="farba" select="if (@bonus) then 'bg-warning-subtle' else 'bg-info-subtle'"/>
       <div class="flex-container-table-znenie {$farba}">
@@ -207,49 +208,51 @@
             </div>
          </div>
       </div>
-      <div class="flex-container-table-odpoved">
-         <xsl:if test="odpoved">
-            <div class="skryte"><input type="radio" name="{@id}" class="skryte" value="-" checked="true"/></div>
-            <xsl:apply-templates select="odpoved[position() mod 2 = 1]" mode="row">
-               <xsl:with-param name="idotazky" select="@id" tunnel="yes"/>
-            </xsl:apply-templates>
-         </xsl:if>
-         <xsl:if test="@rating and not(odpoved)">
-            <xsl:variable name="vybodpoved" select="$rtest/otazka[@id = $idotazky]"/>
-            <xsl:variable name="otazka_id" select="@id"/>
-            <div>
-               <div class="rating-wrap">
-                  <div class="skryte"><input type="radio" name="{@id}" class="skryte" value="-" checked="true"/></div>
-                  <xsl:for-each select="1 to 5">
-                     <xsl:variable name="val" select="string(.)"/>
-                     <label class="rating-label">
-                        <input type="radio" name="{$otazka_id}" value="{$val}" class="odpoved skryte">
-                           <xsl:if test="$val = $vybodpoved">
-                              <xsl:attribute name="checked">true</xsl:attribute>
-                           </xsl:if>
-                        </input>
-                        <i class="bi bi-star-fill rating-star"/>
-                     </label>
-                  </xsl:for-each>
-               </div>
-            </div>
-         </xsl:if>
-         <xsl:if test="not(odpoved) and not(@rating) and not(tabulka)">
-            <xsl:variable name="vybodpoved" select="$rtest/otazka[@id = $idotazky]"/>
-            <div><input type="text" class="odpoved form-control" id="{@id}" name="{@id}" value="{$vybodpoved}"/></div>
-         </xsl:if>
-         <xsl:if test="tabulka">
-            <xsl:variable name="vybodpoved" select="string($rtest/otazka[@id = $idotazky])"/>
-            <div class="odpoved-siroka tabulka-obal">
-               <!-- hodnoty polí skladá test.js do jedného skrytého poľa otázky (oddelené |) -->
-               <input type="text" class="odpoved tabulka-hodnota skryte" id="{@id}" name="{@id}" value="{$vybodpoved}"/>
-               <xsl:apply-templates select="tabulka">
-                  <xsl:with-param name="rezim" select="'vstup'"/>
-                  <xsl:with-param name="hodnoty" select="tokenize($vybodpoved, '\|')"/>
+      <xsl:if test="not($informacna)">
+         <div class="flex-container-table-odpoved">
+            <xsl:if test="odpoved">
+               <div class="skryte"><input type="radio" name="{@id}" class="skryte" value="-" checked="true"/></div>
+               <xsl:apply-templates select="odpoved[position() mod 2 = 1]" mode="row">
+                  <xsl:with-param name="idotazky" select="@id" tunnel="yes"/>
                </xsl:apply-templates>
-            </div>
-         </xsl:if>
-      </div>
+            </xsl:if>
+            <xsl:if test="@rating and not(odpoved)">
+               <xsl:variable name="vybodpoved" select="$rtest/otazka[@id = $idotazky]"/>
+               <xsl:variable name="otazka_id" select="@id"/>
+               <div>
+                  <div class="rating-wrap">
+                     <div class="skryte"><input type="radio" name="{@id}" class="skryte" value="-" checked="true"/></div>
+                     <xsl:for-each select="1 to 5">
+                        <xsl:variable name="val" select="string(.)"/>
+                        <label class="rating-label">
+                           <input type="radio" name="{$otazka_id}" value="{$val}" class="odpoved skryte">
+                              <xsl:if test="$val = $vybodpoved">
+                                 <xsl:attribute name="checked">true</xsl:attribute>
+                              </xsl:if>
+                           </input>
+                           <i class="bi bi-star-fill rating-star"/>
+                        </label>
+                     </xsl:for-each>
+                  </div>
+               </div>
+            </xsl:if>
+            <xsl:if test="not(odpoved) and not(@rating) and not(tabulka)">
+               <xsl:variable name="vybodpoved" select="$rtest/otazka[@id = $idotazky]"/>
+               <div><input type="text" class="odpoved form-control" id="{@id}" name="{@id}" value="{$vybodpoved}"/></div>
+            </xsl:if>
+            <xsl:if test="tabulka">
+               <xsl:variable name="vybodpoved" select="string($rtest/otazka[@id = $idotazky])"/>
+               <div class="odpoved-siroka tabulka-obal">
+                  <!-- hodnoty polí skladá test.js do jedného skrytého poľa otázky (oddelené |) -->
+                  <input type="text" class="odpoved tabulka-hodnota skryte" id="{@id}" name="{@id}" value="{$vybodpoved}"/>
+                  <xsl:apply-templates select="tabulka">
+                     <xsl:with-param name="rezim" select="'vstup'"/>
+                     <xsl:with-param name="hodnoty" select="tokenize($vybodpoved, '\|')"/>
+                  </xsl:apply-templates>
+               </div>
+            </xsl:if>
+         </div>
+      </xsl:if>
    </div>
 </xsl:template>
 
