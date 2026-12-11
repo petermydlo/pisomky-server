@@ -272,7 +272,10 @@
       <xsl:variable name="seed5" select="'5' || $seed || position() || generate-id()"/>
       <xsl:variable name="pomer" select="if (@pomer) then @pomer else '1:3'"/>
       <xsl:for-each select="fn:random-number-generator($seed5)?permute(my:nahodne-odpovede(odpoved, $seed5, $pomer))">
-         <xsl:copy-of copy-namespaces="no" select="."/>
+         <!-- napoveda_key sa číta len z banky otázok; v teste by prezrádzal, ku ktorej odpovedi patrí nápoveda -->
+         <xsl:copy copy-namespaces="no">
+            <xsl:copy-of select="@* except @napoveda_key, node()" copy-namespaces="no"/>
+         </xsl:copy>
       </xsl:for-each>
       <xsl:copy-of copy-namespaces="no" select="tabulka"/>
       <xsl:apply-templates select="miesto"/>
