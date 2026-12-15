@@ -9,6 +9,7 @@
 <xsl:import href="head.xsl"/>
 
 <xsl:param name="autor"/>
+<xsl:param name="predmet" select="''"/>
 
 <xsl:function name="my:skoncil" as="xs:boolean">
    <xsl:param name="testnode" as="element()"/>
@@ -23,6 +24,8 @@
       collection('../xml/answers?select=*.xml;recurse=yes;on-error=ignore')/odpovede[@predmet != 'DEMO'][@autor=$autor or @autor='' or not(@autor)] |
       collection('../xml/feedback?select=*.xml;recurse=yes;on-error=ignore')/feedback[@predmet != 'DEMO'][@autor=$autor or @autor='' or not(@autor)]
    "/>
+   <xsl:variable name="predmety" select="sort(distinct-values($vsetky/@predmet))"/>
+   <xsl:variable name="vybrany" select="if ($predmet = $predmety) then $predmet else $predmety[1]"/>
    <html lang="sk">
       <head>
          <title>Prehľad testov</title>
@@ -46,25 +49,17 @@
             </div>
          </div>
          <div class="nav nav-tabs flex-container-tab bg-info-subtle bold">
-            <xsl:for-each-group select="$vsetky" group-by="@predmet">
-               <xsl:sort select="current-grouping-key()" data-type="text" order="ascending"/>
+            <xsl:for-each select="$predmety">
                <div>
-                  <a class="nav-link navbar-brand" data-bs-toggle="tab" href="#{@predmet}">
-                     <xsl:if test="position() = 1">
-                        <xsl:attribute name="class">nav-link navbar-brand active</xsl:attribute>
-                     </xsl:if>
-                     <xsl:call-template name="predmet-icon"><xsl:with-param name="predmet" select="@predmet"/></xsl:call-template><xsl:value-of select="@predmet"/>
+                  <a class="nav-link navbar-brand{if (. = $vybrany) then ' active' else ''}" href="/admin?predmet={encode-for-uri(.)}">
+                     <xsl:call-template name="predmet-icon"><xsl:with-param name="predmet" select="."/></xsl:call-template><xsl:value-of select="."/>
                   </a>
                </div>
-            </xsl:for-each-group>
+            </xsl:for-each>
          </div>
          <div class="tab-content">
-            <xsl:for-each-group select="$vsetky" group-by="@predmet">
-               <xsl:sort select="current-grouping-key()" data-type="text" order="ascending"/>
-               <div class="tab-pane" id="{@predmet}">
-                  <xsl:if test="position() = 1">
-                     <xsl:attribute name="class">tab-pane active</xsl:attribute>
-                  </xsl:if>
+            <xsl:for-each-group select="$vsetky[@predmet = $vybrany]" group-by="@predmet">
+               <div class="tab-pane active" id="{@predmet}">
                   <div class="grid bold bg-info">
                      <div class="grid-span span8"><xsl:call-template name="predmet-icon"><xsl:with-param name="predmet" select="@predmet"/></xsl:call-template><xsl:value-of select="@predmet"/> (<span class="autor"><xsl:value-of select="$autor"/></span>)</div>
                   </div>

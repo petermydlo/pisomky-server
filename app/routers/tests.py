@@ -55,7 +55,7 @@ async def createtests(proc: Proc, logger: Logger, predmet: StringForm, trieda: S
          executable = xsltproc.compile_stylesheet(stylesheet_file='./res/xslt/createtests.xsl')
          executable.set_output_file(test_xml_path(predmet, trieda_str, skupina, kapitola, fileid))
          executable.transform_to_file(source_file='./res/xml/lists/roster.xml')
-         return RedirectResponse(url='/admin#' + predmet, status_code=302)
+         return RedirectResponse(url='/admin?predmet=' + predmet, status_code=302)
       except Exception as e:
          logger.error(f'chyba createtests1: {e}')
          raise HTTPException(status_code=400, detail=str(e))
@@ -121,17 +121,12 @@ def vymaz_testy(cesta_test: Path, del_test: bool, del_answers: bool, del_feedbac
 
 @router.delete('/admin/deletetests', response_class=PlainTextResponse)
 async def delete(logger: Logger, sada: SadaFormat, del_test: BoolForm = True, del_answers: BoolForm = False, del_feedback: BoolForm = False):
-   predmet = sada.predmet
    cesta_test = sada.cesta
    if del_test and not os.path.exists(cesta_test):
       raise HTTPException(status_code=404, detail='Súbor nenájdený!')
    try:
       vymaz_testy(Path(cesta_test), del_test, del_answers, del_feedback)
-      adresar = f'./res/xml/tests/{predmet}'
-      if os.path.exists(adresar) and os.listdir(adresar):
-         return PlainTextResponse(content='#' + predmet, status_code=200)
-      else:
-         return PlainTextResponse(content='', status_code=200)
+      return PlainTextResponse(content='', status_code=200)
    except Exception as e:
       logger.error(f'chyba deletetests: {e}')
       raise HTTPException(status_code=400, detail='chyba deletetests: ' + str(e))

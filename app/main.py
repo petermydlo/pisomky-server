@@ -14,7 +14,7 @@ from app.routers.ai import OLLAMA_RUNNER_OPTIONS, _spocitaj_napovedy_testu, poce
 from fastapi.exceptions import HTTPException
 from fastapi.templating import Jinja2Templates
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
-from app.mytypes import BoolQuery, StringPath, Proc, Logger, KlucCache, McqHotove, XsltPools, Templates, User
+from app.mytypes import BoolQuery, StringPath, StringQuery, Proc, Logger, KlucCache, McqHotove, XsltPools, Templates, User
 from app.routers import tests
 from app.routers import testrun
 from app.routers import results
@@ -128,9 +128,9 @@ async def index(request: Request, templates: Templates):
    return templates.TemplateResponse(request, 'index.html')
 
 @app.get('/admin', response_class=HTMLResponse)
-async def admin(proc: Proc, logger: Logger, xslt_pools: XsltPools, user: User):
+async def admin(proc: Proc, logger: Logger, xslt_pools: XsltPools, user: User, predmet: StringQuery = ''):
    try:
-      vysledok = xslt_to_string(proc, stylesheet_file='./res/xslt/overviewtests.xsl', params={'autor': user}, xslt_pools=xslt_pools)
+      vysledok = xslt_to_string(proc, stylesheet_file='./res/xslt/overviewtests.xsl', params={'autor': user, 'predmet': predmet}, xslt_pools=xslt_pools)
       return HTMLResponse(content=vysledok, status_code=200)
    except Exception as e:
       logger.error(f'chyba admin: {e}')

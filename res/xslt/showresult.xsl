@@ -58,7 +58,7 @@
                <a id="ai-evaluate-btn" href="#"><i class="bi bi-robot" title="AI evaluation"/></a>
             </div>
             <div>
-               <a href="/admin#{../@predmet}"><i class="bi bi-house" title="Home"/></a>
+               <a href="/admin?predmet={../@predmet}"><i class="bi bi-house" title="Home"/></a>
             </div>
          </div>
          <div class="flex-container-head">

@@ -35,24 +35,6 @@ document.addEventListener('DOMContentLoaded', () => {
       else zobrazNotifikaciu('Vyskytla sa chyba! Skúste to prosím neskôr.');
    }
 
-   //vykona zmenu tabu podla hash v URL
-   function onHashChange() {
-      const hash = window.location.hash;
-      const tab = hash ? Array.from(document.querySelectorAll("div.nav [data-bs-toggle='tab']")).find(t => t.getAttribute('href') === hash) : null;
-      if (tab)
-         bootstrap.Tab.getOrCreateInstance(tab).show();
-      else {
-         history.replaceState(null, '', window.location.pathname);
-         const first = document.querySelector("div.nav [data-bs-toggle='tab']");
-         if (first) bootstrap.Tab.getOrCreateInstance(first).show();
-      }
-   }
-
-   //zmeni fragment pri vybrati tabu
-   document.querySelectorAll("[data-bs-toggle='tab']").forEach(tab => {
-      tab.addEventListener('click', () => { parent.location.hash = tab.getAttribute('href'); });
-   });
-
    //validuje format YYYY-MM-DDTHH:MM
    function jeValidnyCas(val) {
       return /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(val.trim());
@@ -224,7 +206,6 @@ document.addEventListener('DOMContentLoaded', () => {
             const bolPosledny = tabPane.querySelectorAll('div.skupina').length <= 1;
 
             if (bolPosledny) {
-               parent.location.hash = await resp.text();
                location.reload();
             } else {
                const collapseGroup = deleteEl.closest('.collapse[data-trieda]');
@@ -375,7 +356,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
    }
 
-   //nacita stav postupne (po jednej sade), aby sa server nezahltil; len pre aktivnu kartu predmetu
+   //nacita stav postupne (po jednej sade), aby sa server nezahltil; len pre zobrazeny predmet
    let napovedyNacitava = false;
    async function nacitajNapovedyKarty() {
       if (napovedyNacitava) return;
@@ -390,8 +371,6 @@ document.addEventListener('DOMContentLoaded', () => {
          napovedyNacitava = false;
       }
    }
-
-   document.addEventListener('shown.bs.tab', nacitajNapovedyKarty);
 
    //predgeneruje AI napovede pre vsetky otazky sady (kliknutie pocas behu len obnovi stav)
    document.addEventListener('click', async (event) => {
@@ -477,7 +456,5 @@ document.addEventListener('DOMContentLoaded', () => {
 
    document.querySelectorAll('.odhalit-vsetky').forEach(h => aktualizujHlavicku(h.closest('.collapse')));
 
-   window.addEventListener('hashchange', onHashChange, false);
-   onHashChange();
    nacitajNapovedyKarty();
 });

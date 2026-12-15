@@ -56,7 +56,7 @@
             </xsl:if>
             <div>
                <xsl:if test="$admin = true()">
-                  <a href="/admin#{../@predmet}"><i class="bi bi-house" title="Home"/></a>
+                  <a href="/admin?predmet={../@predmet}"><i class="bi bi-house" title="Home"/></a>
                </xsl:if>
                <xsl:if test="$admin = false()">
                   <a href="/" id="home"><i class="bi bi-house" title="Ukončiť test"/></a>
