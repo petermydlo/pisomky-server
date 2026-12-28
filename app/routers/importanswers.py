@@ -12,7 +12,7 @@ from fastapi.responses import JSONResponse, HTMLResponse
 from fastapi.concurrency import run_in_threadpool
 from app.sada import SadaTestov
 from app.mytypes import StringPath, Logger, KlucCache, Templates, AiProvider
-from app.utils import find_test_file, zaloz_subor_odpovedi
+from app.utils import _xfind, find_test_file, zaloz_subor_odpovedi
 
 load_dotenv()
 
@@ -26,13 +26,13 @@ def write_answers_import(lock: 'FileLock', cesta: 'Path | str', form_data: dict,
       tree = ET.parse(str(cesta), xmlParser)
       root = tree.getroot()
       dat = datetime.now().isoformat(timespec='seconds')
-      testxml = next(iter(root.xpath("test[@id=$id]", id=kluc)), None)  # type: ignore[arg-type]
+      testxml = _xfind(root, "test[@id=$id]", id=kluc)
       if testxml is None:
          testxml = ET.SubElement(root, 'test', attrib={'id': kluc, 'dat': dat})
       else:
          testxml.set('dat', dat)
       for key, value in form_data.items():
-         otazka = next(iter(testxml.xpath("otazka[@id=$id]", id=key)), None)  # type: ignore[arg-type]
+         otazka = _xfind(testxml, "otazka[@id=$id]", id=key)
          if otazka is not None:
             otazka.text = value
          else:
@@ -44,17 +44,17 @@ def write_answers_import(lock: 'FileLock', cesta: 'Path | str', form_data: dict,
 def nacitaj_tests_xml(cesta: str, test_id: str) -> str:
    """Nacita test z tests XML suboru ako string, bez @spravna (AI nesmie poznat spravne odpovede)."""
    tree = ET.parse(cesta)
-   test = next(iter(tree.xpath(".//test[@id=$id]", id=test_id)), None)  # type: ignore[arg-type]
+   test = _xfind(tree, ".//test[@id=$id]", id=test_id)
    if test is not None:
       for odpoved in test.iter('odpoved'):
-         odpoved.attrib.pop('spravna', None)
+         odpoved.attrib.pop('spravna', '')
       return ET.tostring(test, encoding='unicode')
    return ''
 
 def pocty_odpovedi(cesta: str, test_id: str) -> dict[str, int]:
    """Vrati {id otazky: pocet odpovedi} testu, aby UI ponukalo len platne pismena."""
    tree = ET.parse(cesta)
-   test = next(iter(tree.xpath(".//test[@id=$id]", id=test_id)), None)  # type: ignore[arg-type]
+   test = _xfind(tree, ".//test[@id=$id]", id=test_id)
    if test is None:
       return {}
    pocty = {}

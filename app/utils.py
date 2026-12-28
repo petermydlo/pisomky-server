@@ -1364,12 +1364,12 @@ def store_mcq_scores(kluc: str, cache: dict | None = None, hotove: dict | None =
    lock = FileLock(f'{answer_subor}.lock')
    try:
       xmlParser = ET.XMLParser(remove_blank_text=True)
-      test_node = next(iter(ET.parse(test_subor, xmlParser).xpath('.//test[@id=$id]', id=kluc)), None)  # type: ignore[arg-type]
+      test_node = _xfind(ET.parse(test_subor, xmlParser), './/test[@id=$id]', id=kluc)
       if test_node is None:
          return
       with lock:
          answer_tree = ET.parse(answer_subor, xmlParser)
-         answer_test = next(iter(answer_tree.xpath('.//test[@id=$id]', id=kluc)), None)  # type: ignore[arg-type]
+         answer_test = _xfind(answer_tree, './/test[@id=$id]', id=kluc)
          if answer_test is not None:
             changed = False
             for otazka in test_node.findall('otazka'):
@@ -1381,7 +1381,7 @@ def store_mcq_scores(kluc: str, cache: dict | None = None, hotove: dict | None =
                if not spravna and not je_tabulka:
                   continue
                oid = otazka.get('id')
-               answer_otazka = next(iter(answer_test.xpath('.//otazka[@id=$id]', id=oid)), None)
+               answer_otazka = _xfind(answer_test, './/otazka[@id=$id]', id=oid)
                if answer_otazka is None or answer_otazka.get('body') is not None:
                   continue
                if je_tabulka:

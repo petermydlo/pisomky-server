@@ -4,7 +4,7 @@ from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from app.sada import SadaTestov, SadaOdpovedi
 from app.mytypes import StringForm, StringFormOptional, StringPath, Proc, Logger, KlucCache, XsltPools, Templates, User
-from app.utils import find_test, xslt_to_string, xquery_to_string, get_time_state
+from app.utils import _xfind, find_test, xslt_to_string, xquery_to_string, get_time_state
 import lxml.etree as ET
 from fastapi.concurrency import run_in_threadpool
 from filelock import FileLock
@@ -66,12 +66,12 @@ def write_marks(lock: FileLock, cesta: Path, form_data: dict, kluc: str, dat: st
          xmlParser = ET.XMLParser(remove_blank_text=True)
          tree = ET.parse(cesta, xmlParser)
          root = tree.getroot()
-         testxml = next(iter(root.xpath('.//test[@id=$kluc][@dat=$dat]', kluc=kluc, dat=dat)), None)  # type: ignore[arg-type]
+         testxml = _xfind(root, './/test[@id=$kluc][@dat=$dat]', kluc=kluc, dat=dat)
          if testxml is None:
             raise Exception(f'test {kluc} nenájdený v súbore')
          for key, value in form_data.items():
             typ, idotazky = key.split('_', 1)
-            otazkaxml = next(iter(testxml.xpath('.//otazka[@id=$id]', id=idotazky)), None)
+            otazkaxml = _xfind(testxml, './/otazka[@id=$id]', id=idotazky)
             if otazkaxml is None:
                otazkaxml = ET.SubElement(testxml, 'otazka', attrib={'id': idotazky})
             if typ in ('h', 'bh'):

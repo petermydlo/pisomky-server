@@ -5,7 +5,7 @@ from datetime import datetime
 from pathlib import Path
 from app.sada import SadaTestov
 from app.mytypes import StringForm, StringPath, StringFormOptional, FileListOptional, Proc, Logger, PermCache, KlucCache, McqHotove, User
-from app.utils import find_test, get_test_metadata, modify_test_xml, find_test_file, update_category, update_question, store_mcq_scores, find_category, find_chapter, find_question, zaloz_subor_odpovedi, nastav_s_napovedou, over_id_kapitoly
+from app.utils import _xfind, find_test, get_test_metadata, modify_test_xml, find_test_file, update_category, update_question, store_mcq_scores, find_category, find_chapter, find_question, zaloz_subor_odpovedi, nastav_s_napovedou, over_id_kapitoly
 from app.permissions import check_permission, predmet_from_cesta
 from app.routers import relacie
 import lxml.etree as ET
@@ -71,12 +71,12 @@ def write_answers(lock: FileLock, cesta: Path, form_data: dict, adresar: str, pr
          tree = ET.parse(f'{adresar}/{predmet}_{trieda}{skupina}_{kapitola}_{fileid}.xml', xmlParser)
          root = tree.getroot()
          dat = datetime.now().isoformat(timespec='seconds')
-         testxml = next(iter(root.xpath('test[@id=$id]', id=kluc)), None)  # type: ignore[arg-type]
+         testxml = _xfind(root, 'test[@id=$id]', id=kluc)
          if testxml is None:
             testxml = ET.SubElement(root, 'test', attrib={'id': kluc})
          testxml.set('dat', dat)
          for key, value in form_data.items():
-            otazkaxml = next(iter(testxml.xpath('otazka[@id=$id]', id=key)), None)  # type: ignore[arg-type]
+            otazkaxml = _xfind(testxml, 'otazka[@id=$id]', id=key)
             if otazkaxml is None:
                otazkaxml = ET.SubElement(testxml, 'otazka', attrib={'id': key})
             elif (otazkaxml.text or '') != value:
