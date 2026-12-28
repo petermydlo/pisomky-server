@@ -56,7 +56,7 @@ Server vyžaduje hlavičku `Host` zodpovedajúcu hodnote `ALLOWED_HOST`. Admin r
 Úprava kapitol/kategórií/otázok (create/edit/delete) vyžaduje oprávnenie zapísané v súbore `.perm` v koreňovom adresári projektu (pozri `.perm.example`):
 
 ```
-mydlo: edit:SXT4 delete:ALL create:AUT3,PIT4
+user: edit:SXT4 delete:ALL create:AUT3,PIT4
 ```
 
 Riadok `meno: akcia:PREDMET[,PREDMET...] ...` — akcia je `create`, `edit` alebo `delete`; `ALL` platí pre všetky predmety. Chýbajúci záznam alebo akcia = zakázané. Súbor sa znovu načíta automaticky pri zmene (bez reštartu servera).
