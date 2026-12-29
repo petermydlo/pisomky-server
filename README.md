@@ -31,9 +31,9 @@ Vytvor súbor `.env` v koreňovom adresári projektu:
 ```env
 AI_PROVIDER=claude              # claude | gemini | ollama
 ANTHROPIC_API_KEY=xxxxxx
-ANTHROPIC_MODEL=claude-sonnet-5
+ANTHROPIC_MODEL=claude-sonnet-5-6
 GEMINI_API_KEY=yyyyyy
-GEMINI_MODEL=gemini-3.7-flash
+GEMINI_MODEL=gemini-3.8-flash
 OLLAMA_MODEL=qwen3.5:9b
 OLLAMA_VISION_MODEL=gemma4:26b
 ALLOWED_HOST=your.domain.here

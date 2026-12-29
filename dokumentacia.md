@@ -697,7 +697,7 @@ Priebeh:
    transformácií `low` (malé písmená), `upp` (veľké písmená), `rep` (odstránenie
    diakritiky).
 3. Všetky otvorené otázky žiaka pošle naraz modelu Claude (`ANTHROPIC_MODEL`,
-   predvolene `claude-sonnet-5`) so systémovým promptom
+   predvolene `claude-sonnet-5-6`) so systémovým promptom
    (`app/templates/aievaluate_system.md`).
 4. Vráti pre každú otázku návrh bodového hodnotenia a odôvodnenie (`{id, body,
    dovod}`) — učiteľ návrh vidí vo formulári a môže ho pred uložením upraviť.

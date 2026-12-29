@@ -132,7 +132,7 @@ Question {i} (id: {ot['id']}, max points: {ot['body']}):
    prompt = f"Student: {meno_str}\n{otazky_text}"
 
    resp = client.messages.create(
-      model=os.getenv('ANTHROPIC_MODEL', 'claude-sonnet-5'),
+      model=os.getenv('ANTHROPIC_MODEL', 'claude-sonnet-5-6'),
       max_tokens=16000,
       output_config={'effort': 'low'},
       system=SYSTEM_PROMPT,
