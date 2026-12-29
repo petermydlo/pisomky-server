@@ -1,6 +1,6 @@
 VENV = .venv
 
-.PHONY: test validate lint run dev
+.PHONY: test validate lint prod dev
 
 
 test:
@@ -16,8 +16,8 @@ lint:
 	$(VENV)/bin/mypy app/
 	$(VENV)/bin/pyright app/ tests/
 
-run:
-	$(VENV)/bin/hypercorn --worker-class trio -w 4 --bind unix:/tmp/pisomkyserver.sock app.main:app
+prod:
+	sudo systemctl restart pisomky-server
 
 dev:
 	$(VENV)/bin/fastapi dev app/main.py

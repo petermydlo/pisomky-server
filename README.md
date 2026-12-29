@@ -45,8 +45,8 @@ ALLOWED_HOST=your.domain.here
 # Vývojový server
 fastapi dev app/main.py
 
-# Produkčný server (hypercorn)
-hypercorn --worker-class trio -w 4 --bind unix:/tmp/pisomkyserver.sock app.main:app
+# Produkčný server (systemd služba, hypercorn)
+sudo systemctl restart pisomky-server
 ```
 
 Server vyžaduje hlavičku `Host` zodpovedajúcu hodnote `ALLOWED_HOST`. Admin rozhranie vyžaduje hlavičku `X-Remote-User` (nastavuje reverse proxy).
